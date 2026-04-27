@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recycling Bin | Smart Waste Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Science+Gothic:wght@100..900&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===== GENERAL STYLES ===== */
+        body {
+            margin: 0;
+            font-family: "Science Gothic", sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background-color: rgb(208, 227, 201);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 30px;
+        }
+
+        .header-link a {
+            color: black;
+            padding: 8px 15px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .header-link a:hover {
+            background-color: rgb(151, 206, 130);
+            border-radius: 15px;
+        }
+
+        .header-link button {
+            background-color: rgb(26, 91, 0);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+        }
+
+        /* ===== LANDING PAGE ===== */
+        .landing-page {
+            background-color: rgb(208, 227, 201);
+            display: flex;
+            justify-content: center; 
+            padding: 40px;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .landing-page div {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .landing-page p {
+            margin-top: 15px;
+            line-height: 1.6;
+            text-align: justify;
+            font-size: 1.05rem;
+        }
+
+        /* ===== DASHBOARD GRID ===== */
+        .dashboard-title {
+            text-align: center;
+            margin: 40px 0 20px;
+            color: #2c3e50;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .card:hover { transform: translateY(-5px); }
+        .card h3 { color: #7f8c8d; font-size: 1rem; margin-bottom: 10px; text-transform: uppercase; }
+        .value { font-size: 2.2rem; font-weight: bold; margin: 10px 0; }
+        .unit { font-size: 1.1rem; color: #95a5a6; margin-left: 5px; }
+
+        /* Progress Bars */
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 20px;
+            height: 20px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.8s ease-in-out;
+        }
+
+        /* Status Colors */
+        .status-safe { color: #27ae60; font-weight: bold; }
+        .status-danger { color: #c0392b; font-weight: bold; }
+
+        /* ===== MODALS ===== */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 600px;
+            max-width: 95%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .team-list { text-align: left; display: inline-block; line-height: 1.8; }
+        .close-btn {
+            background-color: #c0392b;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .map-container {
+            width: 100%;
+            height: 350px;
+            margin-top: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+
+        .footer { text-align: center; margin: 50px 0; color: #95a5a6; font-size: 0.9rem; }
+
+        @media (max-width: 900px) {
+            .dashboard { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color:rgb(26, 91, 0)">Project Team Members</h2>
+            <div class="team-list">
+                • <b>Bernadette Youssef</b> (192300110)<br>
+                • <b>Esraa Hesham</b> (192300131)<br>
+                • <b>Mohamed Ali</b> (192300132)<br>
+                • <b>Youssef Ahmed</b> (192300141)<br>
+                • <b>Youssef Hany Leon</b> (192300207)<br>
+                • <b>Yassin Adel</b> (192300290)
+            </div>
+            <hr style="border: 0.5px solid #eee; margin: 20px 0;">
+            <p>Egyptian Chinese University</p>
+            <button class="close-btn" onclick="closeModal('contactModal')">Close</button>
+        </div>
+    </div>
+
+    <div id="locationModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color:rgb(26, 91, 0)">System Location</h2>
+            <p><b>Egyptian Chinese University (ECU)</b></p>
+            <div class="map-container">
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3451.2723467472346!2d31.325294824553255!3d30.1111984241639!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14581594b09ccf73%3A0x52432a756c826b22!2sThe%20Egyptian%20Chinese%20University%20(%20ECU%20)!5e0!3m2!1sen!2seg!4v1715638200000!5m2!1sen!2seg" 
+                    width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+            <button class="close-btn" onclick="closeModal('locationModal')">Close</button>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>♻️ Recycling Bin</h1>
+        <div class="header-link">
+            <a href="https://ecu.edu.eg/" target="_blank">ECU</a>
+            <a onclick="openModal('locationModal')">Location</a>
+            <a onclick="openModal('contactModal')">Contact</a>
+            <a href="#">Help</a>
+            <button>Sign in</button>
+        </div>
+    </div>
+
+    <div class="landing-page">
+        <div>
+            <span><b>Help your environment</b></span>
+            <p>At the Egyptian Chinese University, we believe that a healthier planet is the foundation for healthier lives. By leveraging our technical expertise to streamline recycling through a dedicated digital platform, we are not just managing waste, we are actively reducing the pollution and environmental hazards that directly impact our community's well being. This platform provides real-time transparency into our waste management efficiency, ensuring that every piece of metal, plastic, and paper is accounted for and handled responsibly.</p>
+        </div>
+    </div>
+
+   
+
+    <div class="dashboard">
+        <div class="card">
+            <h3>Metal Bin</h3>
+            <div class="value"><span id="val_v3">--</span><span class="unit">%</span></div>
+            <div class="progress-container"><div id="bar_v3" class="progress-bar" style="background-color: #3498db;"></div></div>
+        </div>
+        <div class="card">
+            <h3>Plastic Bin</h3>
+            <div class="value"><span id="val_v4">--</span><span class="unit">%</span></div>
+            <div class="progress-container"><div id="bar_v4" class="progress-bar" style="background-color: #2ecc71;"></div></div>
+        </div>
+        <div class="card">
+            <h3>Paper Bin</h3>
+            <div class="value"><span id="val_v5">--</span><span class="unit">%</span></div>
+            <div class="progress-container"><div id="bar_v5" class="progress-bar" style="background-color: #f39c12;"></div></div>
+        </div>
+        <div class="card">
+            <h3>Organic Bin</h3>
+            <div class="value"><span id="val_v9">--</span><span class="unit">%</span></div>
+            <div class="progress-container"><div id="bar_v9" class="progress-bar" style="background-color: #8e44ad;"></div></div>
+        </div>
+
+        <div class="card">
+            <h3>Gas: Metal</h3>
+            <div class="value" id="val_v0">--</div>
+            <div id="stat_v0">Checking...</div>
+        </div>
+        <div class="card" style="border: 1px dashed #ddd; background: transparent; box-shadow: none;">
+            <h3 style="color: #ccc;">SENSORS</h3>
+            <p style="color: #ccc; font-size: 0.8rem;">No extra sensors</p>
+        </div>
+        <div class="card">
+            <h3>Temp: Paper</h3>
+            <div class="value"><span id="val_v10">--</span><span class="unit">°C</span></div>
+        </div>
+        <div class="card">
+            <h3>Organic Data</h3>
+            <div class="value" style="font-size: 1.6rem;"><span id="val_v1">--</span><span class="unit">°C</span></div>
+            <div id="val_v11" style="font-weight:bold; margin-bottom:5px">Gas: --</div>
+            <div id="stat_v11">Checking...</div>
+        </div>
+    </div>
+
+   
+
+    <script>
+        const TOKEN = "g5DqSKpXEE-DoRac2p0JqXHmbkZMzfRb";
+        const BASE_URL = `https://blynk.cloud/external/api/get?token=${TOKEN}`;
+
+        function openModal(id) { document.getElementById(id).style.display = "block"; }
+        function closeModal(id) { document.getElementById(id).style.display = "none"; }
+        window.onclick = function(e) { if(e.target.className === 'modal') e.target.style.display = "none"; }
+
+        async function updateDashboard() {
+            const pins = [
+                {p:'v3', id:'v3', isBar:true}, {p:'v4', id:'v4', isBar:true},
+                {p:'v5', id:'v5', isBar:true}, {p:'v9', id:'v9', isBar:true},
+                {p:'v0', id:'v0'}, {p:'v6', id:'v6'}, 
+                {p:'v10', id:'v10'}, {p:'v1', id:'v1'}, {p:'v11', id:'v11'}
+            ];
+
+            for (let pinObj of pins) {
+                try {
+                    const response = await fetch(`${BASE_URL}&${pinObj.p}`);
+                    const val = await response.text();
+                    
+                    const el = document.getElementById(`val_${pinObj.id}`);
+                    if (!el) continue;
+
+                    if (pinObj.p === 'v1' || pinObj.p === 'v10') el.innerText = parseFloat(val).toFixed(1);
+                    else if (pinObj.p === 'v11') el.innerText = "Gas: " + val;
+                    else el.innerText = val;
+
+                    if (pinObj.isBar) document.getElementById(`bar_${pinObj.id}`).style.width = val + "%";
+
+                    // Gas Alerts
+                    if (pinObj.p === 'v0' || pinObj.p === 'v11') {
+                        const stat = document.getElementById(`stat_${pinObj.id}`);
+                        if (stat) {
+                            if (parseInt(val) > 2000) { stat.innerText = "⚠️ Danger"; stat.className = "status-danger"; }
+                            else { stat.innerText = "✅ Safe"; stat.className = "status-safe"; }
+                        }
+                    }
+                } catch (err) { console.error("Update Error:", err); }
+            }
+        }
+
+        setInterval(updateDashboard, 3000);
+        updateDashboard();
+    </script>
+</body>
+</html>
